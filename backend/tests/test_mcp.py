@@ -1,6 +1,8 @@
 import asyncio
 
 import pytest
+from mcp.server.mcpserver import Context
+from mcp.server.mcpserver.exceptions import UnexpectedToolError
 
 from recipie import db
 from recipie.mcp_server import build_server
@@ -20,8 +22,11 @@ def call(name, **args):
     server = build_server(host="127.0.0.1", port=8771, public_host=None, public_url=None, auth=False)
     # Through the tool manager, so arguments are validated against the tool's
     # schema exactly as for a real client, but the Python result comes back
-    # unwrapped (call_tool's wrapping differs between SDK versions).
-    return asyncio.run(server._tool_manager.call_tool(name, args))
+    # unwrapped (the server's own call_tool wraps it).
+    try:
+        return asyncio.run(server._tool_manager.call_tool(name, args, Context(mcp_server=server)))
+    except UnexpectedToolError as e:  # the tool's own exception, as the model reads it
+        raise e.__cause__ from None
 
 
 def test_save_then_check_cookable():

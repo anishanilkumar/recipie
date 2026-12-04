@@ -10,7 +10,7 @@ from __future__ import annotations
 import argparse
 import os
 
-from mcp.server.fastmcp import FastMCP
+from grocy_mcp.mcpserver import MCPServer
 
 from . import books, categories, cookable, db, events, pantry, shares
 from .models import EventDoc, RecipeDoc
@@ -147,7 +147,7 @@ def _find(id_or_title: str) -> dict:
     raise ValueError(f"{len(hits)} recipes match {id_or_title!r}: {titles}. Ask which one, then use its id.")
 
 
-def register(mcp: FastMCP) -> FastMCP:
+def register(mcp: MCPServer) -> MCPServer:
     @mcp.tool()
     def list_recipes(query: str = "", tag: str = "", cookable_only: bool = False, include_archived: bool = False) -> list[dict]:
         """List recipes with whether each can be cooked from the pantry right now.
@@ -386,19 +386,10 @@ def _find_event(id_or_title: str) -> dict:
     raise ValueError(f"{len(hits)} events match {id_or_title!r}: {titles}. Ask which one, then use its id.")
 
 
-def build_server(*, host: str, port: int, public_host: str | None, public_url: str | None, auth: bool) -> FastMCP:
+def build_server(*, host: str, port: int, public_host: str | None, public_url: str | None, auth: bool) -> MCPServer:
     kwargs: dict = {"instructions": INSTRUCTIONS}
-    if public_host or auth:
-        from mcp.server.transport_security import TransportSecuritySettings
-
-        public_host = public_host or f"{host}:{port}"
-        # Same trap as grocy-mcp: switching this on with an empty allow-list
-        # rejects everything with 421.
-        kwargs["transport_security"] = TransportSecuritySettings(
-            enable_dns_rebinding_protection=True,
-            allowed_hosts=[public_host, f"{host}:{port}", f"localhost:{port}"],
-        )
     if auth:
+        public_host = public_host or f"{host}:{port}"
         from grocy_mcp.auth import verifier_from_env
         from mcp.server.auth.settings import AuthSettings
 
@@ -411,8 +402,24 @@ def build_server(*, host: str, port: int, public_host: str | None, public_url: s
             resource_server_url=public_url or f"https://{public_host}/mcp",
             required_scopes=scopes or None,
         )
-    mcp = FastMCP("recipie", host=host, port=port, streamable_http_path="/mcp", stateless_http=True, **kwargs)
+    mcp = MCPServer("recipie", **kwargs)
     return register(mcp)
+
+
+def http_options(*, host: str, port: int, public_host: str | None, auth: bool) -> dict:
+    """Transport settings for run(): mcp 2.x takes them there, not in the constructor."""
+    opts: dict = {"host": host, "port": port, "streamable_http_path": "/mcp", "stateless_http": True}
+    if public_host or auth:
+        from mcp.server.transport_security import TransportSecuritySettings
+
+        public_host = public_host or f"{host}:{port}"
+        # Same trap as grocy-mcp: switching this on with an empty allow-list
+        # rejects everything with 421.
+        opts["transport_security"] = TransportSecuritySettings(
+            enable_dns_rebinding_protection=True,
+            allowed_hosts=[public_host, f"{host}:{port}", f"localhost:{port}"],
+        )
+    return opts
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -425,5 +432,7 @@ def main(argv: list[str] | None = None) -> None:
     a = p.parse_args(argv)
     db.init()
     pantry.watch_changes()  # drop the cached pantry on pantry.changed, as the web app does
-    build_server(host=a.host, port=a.port, public_host=a.public_host, public_url=a.public_url,
-                 auth=not a.no_auth).run(transport="streamable-http")
+    server = build_server(host=a.host, port=a.port, public_host=a.public_host, public_url=a.public_url,
+                          auth=not a.no_auth)
+    server.run(transport="streamable-http",
+               **http_options(host=a.host, port=a.port, public_host=a.public_host, auth=not a.no_auth))

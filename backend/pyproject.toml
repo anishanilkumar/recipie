@@ -12,7 +12,7 @@ dependencies = [
     "uvicorn>=0.29",
     "httpx>=0.27",
     # Same bound as grocy-mcp, for the same reason: 2.x renamed FastMCP.
-    "mcp>=1.9,<2",
+    "mcp>=2.3,<3",
     "pyjwt>=2.8",
     "cryptography>=42",
     # Stock reads and the OAuth token verifier come from grocy-mcp rather than
