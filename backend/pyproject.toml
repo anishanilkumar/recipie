@@ -11,7 +11,7 @@ dependencies = [
     "fastapi>=0.110",
     "uvicorn>=0.29",
     "httpx>=0.27",
-    # Same bound as grocy-mcp, for the same reason: 2.x renamed FastMCP.
+    # 2.x: FastMCP is MCPServer, and the server is built on grocy-mcp's.
     "mcp>=2.3,<3",
     "pyjwt>=2.8",
     "cryptography>=42",
