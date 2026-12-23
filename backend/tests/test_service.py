@@ -9,7 +9,7 @@ from recipie.web import create_app
 CURRY = {"title": "Chicken curry", "ingredients": [], "steps": []}
 
 TOKENS = {
-    "good": {"active": True, "client_id": "mealplan-reader", "exp": 4_000_000_000},
+    "good": {"active": True, "client_id": "bakes-reader", "exp": 4_000_000_000},
     "other": {"active": True, "client_id": "someone-else", "exp": 4_000_000_000},
     "expired": {"active": False},
 }
@@ -25,7 +25,7 @@ def asked(monkeypatch):
     monkeypatch.setattr(service, "introspect", introspect)
     monkeypatch.setattr(service, "_cache", {})
     monkeypatch.setenv("RECIPIE_SERVICE_INTROSPECT_URL", "https://auth.example/oauth2/token/introspect")
-    monkeypatch.setenv("RECIPIE_SERVICE_CLIENTS", "mealplan-reader")
+    monkeypatch.setenv("RECIPIE_SERVICE_CLIENTS", "bakes-reader")
     return calls
 
 

@@ -112,7 +112,7 @@ export function Edit() {
         <NumberField label="Cook, min" value={doc.cook_minutes} onChange={(v) => patch({ cook_minutes: v })} />
       </div>
 
-      {/* Soak, thaw, marinate: Mealplan reminds the evening before. */}
+      {/* Soak, thaw, marinate: shown on the recipe. */}
       <div className="field-row">
         <label className="field field-grow">
           <span>Prepare ahead</span>

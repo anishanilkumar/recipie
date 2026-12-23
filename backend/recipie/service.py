@@ -1,7 +1,7 @@
-"""Read-only access for the household's other services (Mealplan).
+"""Read-only access for the household's other services (Bake).
 
 A service has no user to sign in. It gets an access token from Kanidm by the
-client-credentials grant, as its own OAuth2 client (`mealplan-reader`), and
+client-credentials grant, as its own OAuth2 client (`bakes-reader`), and
 shows it here as a bearer.
 
 Kanidm's tokens for a confidential client are opaque, not JWTs, so they

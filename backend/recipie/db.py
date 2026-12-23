@@ -167,7 +167,7 @@ _announcer = None
 
 
 def _announce_change() -> None:
-    """Tell whoever listens (Mealplan) that a recipe changed: `recipes.changed`.
+    """Tell whoever listens (Bake) that a recipe changed: `recipes.changed`.
 
     An empty ping over NATS (RECIPIE_NATS_URL; off when unset). The recipe
     itself stays on the HTTPS API.

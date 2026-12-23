@@ -62,7 +62,7 @@ together.
 
 **Archive** on a recipe puts it away: it's kept, but leaves the list, the
 counts and the tag row ("Show N archived" brings them back), and Claude's
-`list_recipes`, `whats_cookable` and Mealplan's pickers leave it out. It's a
+`list_recipes` and `whats_cookable` leave it out. It's a
 field on the recipe (`archived`), so it syncs and works offline like any
 edit; Claude can do it with `archive_recipe`.
 
@@ -237,7 +237,7 @@ to the same cases.
 
 ## Other services reading the book
 
-Mealplan (`../mealplan`) plans meals from these recipes and keeps a copy.
+Bake (`../bakes`) plans bake nights from these recipes and keeps a copy.
 It reads `GET /api/service/sync?since=N`, the same feed as `/api/sync`, with
 a bearer token it gets from Kanidm by the client-credentials grant, as its
 own OAuth2 client; nobody signs in (`backend/recipie/service.py`). Kanidm's
@@ -249,11 +249,10 @@ GET: not `/api/sync`, not a write. Unconfigured, the endpoint answers 503.
 A recipe can say what to do hours before cooking (`prep_ahead`: "Soak the
 chickpeas", 8 hours): shown on the recipe page, edited in the editor (here
 and in Friday's Cook, which sends it back with every save), set by Claude.
-Mealplan reminds the evening before a day it's planned.
 
 Every save or delete also sends an empty `recipes.changed` over NATS (when
 `RECIPIE_NATS_URL` is set), so the copy is re-read at once rather than at
-Mealplan's next 10-minute look.
+Bake's next look.
 
 ## Adding the connector in Claude
 
@@ -300,7 +299,7 @@ npm test
 | `RECIPIE_PUBLIC_URL` | web | e.g. `https://recipes.anishsheela.com` |
 | `RECIPIE_OIDC_ISSUER` / `_CLIENT_ID` / `_CLIENT_SECRET` | web | Browser login |
 | `RECIPIE_MCP_OIDC_ISSUER` / `_JWKS_URI` / `_AUDIENCE` / `_SCOPES` | mcp | Bearer token checks |
-| `RECIPIE_SERVICE_INTROSPECT_URL` / `RECIPIE_SERVICE_CLIENTS` | web | Service tokens (Mealplan) for `/api/service/sync`: Kanidm's introspection endpoint, and the client ids let in |
+| `RECIPIE_SERVICE_INTROSPECT_URL` / `RECIPIE_SERVICE_CLIENTS` | web | Service tokens (Bake) for `/api/service/sync`: Kanidm's introspection endpoint, and the client ids let in |
 | `RECIPIE_NATS_URL` / `_NATS_USER` / `_NATS_PASSWORD_FILE` | both | `pantry.changed` in, `recipes.changed` out |
 | `GROCY_API_URL` / `GROCY_API_KEY` | both | Pantry reads |
 

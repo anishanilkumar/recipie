@@ -95,7 +95,7 @@ class Step(BaseModel):
 
 class PrepAhead(BaseModel):
     """Something to do well before cooking: soak, thaw, marinate overnight.
-    Mealplan reminds the evening before a day the recipe is planned."""
+    Shown on the recipe."""
     note: str = Field(min_length=1, max_length=200, description="e.g. 'Soak the chickpeas'")
     hours_before: int | None = Field(default=None, ge=1, le=72, description="How long before cooking, e.g. 8")
 

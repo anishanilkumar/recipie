@@ -84,7 +84,7 @@ ingredient leaves the badge grey ("can't tell").
 
 When a recipe needs something done hours before cooking (soak the chickpeas
 overnight, thaw the meat, marinate), set prep_ahead: a short note and
-hours_before. Mealplan reminds the evening before a day it's planned. Leave it
+hours_before; the recipe page shows it. Leave it
 empty for anything done while cooking.
 
 To change an existing recipe, get_recipe first and send the whole recipe back
